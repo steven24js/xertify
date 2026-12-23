@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificar Certificado - Xertify</title>
+  <meta name="description" content="Portal oficial de verificación de certificados digitales Xertify. Ingresa el código único del documento para validar su autenticidad.">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: #F3F5F4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #FFFFFF;
+      padding: 40px 32px;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 30px rgba(11, 43, 34, 0.06);
+      text-align: center;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0B2B22;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      display: inline-block;
+    }
+    .logo sup {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0A3327;
+      margin-left: 1px;
+    }
+    h1 {
+      color: #0B2B22;
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+    }
+    p {
+      color: #6B7280;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 24px 0;
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      font-size: 15px;
+      text-align: center;
+      text-transform: uppercase;
+      color: #111827;
+      background: #FAFAFA;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #0A3327;
+      background: #FFFFFF;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #0A3327;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #062119;
+    }
+    button:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+    .alerta-error {
+      display: none;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .sello-seguridad {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #6B7280;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .sello-seguridad span {
+      color: #0A3327;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">xerti<sup>fy</sup></div>
+    <h1>Verificación de Certificados</h1>
+    <p>Ingresa el código único del documento para validar su autenticidad.</p>
+
+    <div id="mensaje-error" class="alerta-error"></div>
+
+    <form id="form-buscar">
+      <input type="text" id="codigo-input" autocomplete="off" required autofocus>
+      <button type="submit" id="btn-verificar">Verificar Certificado</button>
+    </form>
+
+    <div class="sello-seguridad">
+      <span>✓</span> Consulta segura y oficial
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-buscar');
+    const inputCodigo = document.getElementById('codigo-input');
+    const btnVerificar = document.getElementById('btn-verificar');
+    const cajaError = document.getElementById('mensaje-error');
+
+    inputCodigo.addEventListener('input', () => {
+      cajaError.style.display = 'none';
+    });
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const codigo = inputCodigo.value.trim().toUpperCase();
+      if (!codigo) return;
+
+      cajaError.style.display = 'none';
+      btnVerificar.disabled = true;
+      btnVerificar.textContent = 'Verificando...';
+
+      try {
+        const respuesta = await fetch(`buscar.php?id=${encodeURIComponent(codigo)}`);
+        const datos = await respuesta.json();
+
+        if (datos && !datos.error && (datos.codigo_qr || datos.nombres || datos.archivo_pdf || datos.encontrado)) {
+          window.location.href = `/certificates?id=${encodeURIComponent(codigo)}`;
+        } else {
+          cajaError.textContent = 'El código ingresado no existe o es inválido. Por favor, verifícalo e inténtalo nuevamente.';
+          cajaError.style.display = 'block';
+          inputCodigo.value = '';
+          inputCodigo.focus();
+          btnVerificar.disabled = false;
+          btnVerificar.textContent = 'Verificar Certificado';
+        }
+      } catch (error) {
+        cajaError.textContent = 'El código ingresado no existe o es inválido. Por favor, verifícalo e inténtalo nuevamente.';
+        cajaError.style.display = 'block';
+        inputCodigo.value = '';
+        inputCodigo.focus();
+        btnVerificar.disabled = false;
+        btnVerificar.textContent = 'Verificar Certificado';
+      }
+    });
+  </script>
+</body>
+</html>
