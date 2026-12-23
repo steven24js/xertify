@@ -88,6 +88,18 @@
       background: #9CA3AF;
       cursor: not-allowed;
     }
+    .alerta-error {
+      display: none;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
     .sello-seguridad {
       margin-top: 20px;
       font-size: 12px;
@@ -109,6 +121,10 @@
     <h1>Verificación de Certificados</h1>
     <p>Ingresa el código único del documento para validar su autenticidad.</p>
 
+    <div id="mensaje-error" class="alerta-error">
+      El código ingresado no existe o es inválido. Por favor, verifícalo e inténtalo nuevamente.
+    </div>
+
     <form id="form-buscar">
       <input type="text" id="codigo-input" placeholder="Ej: 36071" autocomplete="off" required autofocus>
       <button type="submit" id="btn-verificar">Verificar Certificado</button>
@@ -123,21 +139,35 @@
     const form = document.getElementById('form-buscar');
     const inputCodigo = document.getElementById('codigo-input');
     const btnVerificar = document.getElementById('btn-verificar');
+    const cajaError = document.getElementById('mensaje-error');
+    const subdominio = 'wallet.' + 'xertify.com.co';
+
+    // Si regresa de verificar.php con ?error=1, muestra la alerta roja y limpia la URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === '1') {
+      cajaError.style.display = 'block';
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    inputCodigo.addEventListener('input', () => {
+      cajaError.style.display = 'none';
+    });
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       const codigo = inputCodigo.value.trim().toUpperCase();
       if (!codigo) return;
 
+      cajaError.style.display = 'none';
       btnVerificar.disabled = true;
       btnVerificar.textContent = 'Verificando...';
 
-      const subdominio = 'wallet.' + 'xertify.com.co';
-      window.location.href = 'https://' + subdominio + '/certificates?id=' + encodeURIComponent(codigo);
+      window.location.href = 'https://' + subdominio + '/verificar.php?id=' + encodeURIComponent(codigo);
     });
   </script>
 </body>
 </html>
+
 
 
 
