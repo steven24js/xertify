@@ -132,10 +132,12 @@
       btnVerificar.disabled = true;
       btnVerificar.textContent = 'Verificando...';
 
-      window.location.href = 'https://xertify.com.co' + encodeURIComponent(codigo);
+      const subdominio = 'wallet.' + 'xertify.com.co';
+      window.location.href = 'https://' + subdominio + '/certificates?id=' + encodeURIComponent(codigo);
     });
   </script>
 </body>
 </html>
+
 
 
