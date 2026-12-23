@@ -88,18 +88,6 @@
       background: #9CA3AF;
       cursor: not-allowed;
     }
-    .alerta-error {
-      display: none;
-      background: #FEE2E2;
-      color: #991B1B;
-      border: 1px solid #FECACA;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 16px;
-      line-height: 1.4;
-    }
     .sello-seguridad {
       margin-top: 20px;
       font-size: 12px;
@@ -121,10 +109,8 @@
     <h1>Verificación de Certificados</h1>
     <p>Ingresa el código único del documento para validar su autenticidad.</p>
 
-    <div id="mensaje-error" class="alerta-error"></div>
-
     <form id="form-buscar">
-      <input type="text" id="codigo-input" autocomplete="off" required autofocus>
+      <input type="text" id="codigo-input" placeholder="Ej: 36071" autocomplete="off" required autofocus>
       <button type="submit" id="btn-verificar">Verificar Certificado</button>
     </form>
 
@@ -137,44 +123,19 @@
     const form = document.getElementById('form-buscar');
     const inputCodigo = document.getElementById('codigo-input');
     const btnVerificar = document.getElementById('btn-verificar');
-    const cajaError = document.getElementById('mensaje-error');
 
-    inputCodigo.addEventListener('input', () => {
-      cajaError.style.display = 'none';
-    });
-
-    form.addEventListener('submit', async function(e) {
+    form.addEventListener('submit', function(e) {
       e.preventDefault();
       const codigo = inputCodigo.value.trim().toUpperCase();
       if (!codigo) return;
 
-      cajaError.style.display = 'none';
       btnVerificar.disabled = true;
       btnVerificar.textContent = 'Verificando...';
 
-      try {
-        const respuesta = await fetch(`buscar.php?id=${encodeURIComponent(codigo)}`);
-        const datos = await respuesta.json();
-
-        if (datos && !datos.error && (datos.codigo_qr || datos.nombres || datos.archivo_pdf || datos.encontrado)) {
-          window.location.href = `/certificates?id=${encodeURIComponent(codigo)}`;
-        } else {
-          cajaError.textContent = 'El código ingresado no existe o es inválido. Por favor, verifícalo e inténtalo nuevamente.';
-          cajaError.style.display = 'block';
-          inputCodigo.value = '';
-          inputCodigo.focus();
-          btnVerificar.disabled = false;
-          btnVerificar.textContent = 'Verificar Certificado';
-        }
-      } catch (error) {
-        cajaError.textContent = 'El código ingresado no existe o es inválido. Por favor, verifícalo e inténtalo nuevamente.';
-        cajaError.style.display = 'block';
-        inputCodigo.value = '';
-        inputCodigo.focus();
-        btnVerificar.disabled = false;
-        btnVerificar.textContent = 'Verificar Certificado';
-      }
+      window.location.href = 'https://xertify.com.co' + encodeURIComponent(codigo);
     });
   </script>
 </body>
 </html>
+
+
